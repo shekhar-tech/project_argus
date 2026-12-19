@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080e17">
+  <title>ARGUS | Live vision console</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="ARGUS home"><span class="logo" aria-hidden="true">◈</span><div><strong>ARGUS</strong><small>VISION CONSOLE</small></div></a>
+    <div class="top-right"><span class="status"><i id="signal"></i><span id="system-status">STANDBY</span></span><span class="local"><span>◆</span> ON-DEVICE PROCESSING</span></div>
+  </header>
+  <main>
+    <section class="hero">
+      <div><p class="eyebrow">OPERATION / LIVE VISION</p><h1>People detection<span>.</span></h1><p class="sub">Anonymous tracking. Profiles shared by consent.</p></div>
+      <button id="open-enroll" class="button primary"><span>＋</span> Register participant</button>
+    </section>
+    <section class="metrics" aria-label="Live metrics">
+      <div class="metric"><span>VISIBLE FACES</span><strong id="count">00</strong><small>Current frame</small></div>
+      <div class="metric"><span>CHECKED IN</span><strong id="checked">00</strong><small>Voluntary profile shares</small></div>
+      <div class="metric"><span>REGISTERED</span><strong id="registered">00</strong><small>Session directory</small></div>
+      <div class="metric"><span>SCAN RATE</span><strong><span id="fps">—</span><em> FPS</em></strong><small>Detection updates</small></div>
+    </section>
+    <div class="workspace">
+      <section class="panel vision">
+        <div class="panel-head"><div class="panel-title"><span class="target-icon">⌖</span><div><h2>Live camera feed</h2><span id="source-label">NO ACTIVE SOURCE</span></div></div><span class="pill" id="mode-label">OFFLINE</span></div>
+        <div id="stage" class="stage">
+          <video id="camera" autoplay playsinline muted hidden></video>
+          <div class="grid-bg"></div>
+          <div class="crosshair" aria-hidden="true"></div>
+          <div id="empty" class="empty">
+            <div class="scanner-icon"><div></div><span>⌖</span></div>
+            <h3 id="empty-title">Camera on standby</h3><p id="empty-desc">Activate your camera to detect faces in real time.<br>Or explore the interface without a camera.</p>
+            <button id="start" class="button primary">◉ &nbsp; Activate camera</button><button id="demo" class="button ghost">Explore demo</button>
+          </div>
+          <div id="demo-art" class="demo-art" hidden aria-hidden="true">
+            <div class="demo-person p1"><i></i><b></b></div><div class="demo-person p2"><i></i><b></b></div><div class="demo-person p3"><i></i><b></b></div>
+          </div>
+          <div id="overlay" class="overlay" aria-label="Detected face tracks"></div>
+          <div class="stage-hud"><span>◉ <span id="cam-indicator">IDLE</span></span><span id="clock">--:--:--</span></div>
+          <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+          <div id="loading" class="loading" hidden><span class="spinner"></span><strong>Initializing vision engine</strong><small>Loading detection model…</small></div>
+        </div>
+        <div class="controls">
+          <button id="stop" class="button danger" disabled>■ &nbsp; Stop feed</button>
+          <span id="camera-status" role="status" aria-live="polite">Camera access is off.</span>
+          <button id="clear-checkins" class="button ghost small" disabled>Clear check-ins</button>
+        </div>
+        <div class="privacy-strip"><span>⌾</span><p>Camera frames stay in this browser. No facial identity search, biometric templates, or recording.</p></div>
+      </section>
+      <aside class="side">
+        <section class="panel">
+          <div class="panel-head"><div class="panel-title"><span class="target-icon">◎</span><div><h2>Active profiles</h2><span>VOLUNTARY CHECK-INS</span></div></div><span class="counter" id="profile-count">0</span></div>
+          <div id="profiles" class="profiles"></div>
+        </section>
+        <section class="panel directory">
+          <div class="panel-head"><div class="panel-title"><span class="target-icon">▤</span><div><h2>Participant directory</h2><span>THIS TAB ONLY</span></div></div><button id="enroll-secondary" class="icon-button" title="Register participant" aria-label="Register participant">＋</button></div>
+          <div id="directory" class="directory-list"></div>
+        </section>
+      </aside>
+    </div>
+    <section class="workflow panel">
+      <div><strong>01 <span>Detect</span></strong><p>Face boxes are anonymous.</p></div>
+      <div><strong>02 <span>Check in</span></strong><p>Choose a visible track and enter the participant's code.</p></div>
+      <div><strong>03 <span>Connect</span></strong><p>Open only links shared by that participant.</p></div>
+    </section>
+  </main>
+  <footer><span>ARGUS / 1.0</span><span>Consent-first vision • Session-only data</span></footer>
+  <dialog id="enroll-dialog">
+    <form id="enroll-form" class="dialog-inner">
+      <div class="dialog-head"><div><p class="eyebrow">PARTICIPANT DIRECTORY</p><h2>Register your profile</h2></div><button class="icon-button" type="button" data-close="enroll-dialog" aria-label="Close">×</button></div>
+      <p class="dialog-note">Registration creates a private check-in code. Your profile and code are only kept in this browser tab until it closes or reloads.</p>
+      <label>Display name<input id="name" required maxlength="50" placeholder="Your name" autocomplete="off"></label>
+      <label>Instagram URL <small>Optional</small><input id="instagram" type="url" maxlength="300" placeholder="https://www.instagram.com/username/"></label>
+      <label>LinkedIn URL <small>Optional</small><input id="linkedin" type="url" maxlength="300" placeholder="https://www.linkedin.com/in/username/"></label>
+      <label>Facebook URL <small>Optional</small><input id="facebook" type="url" maxlength="300" placeholder="https://www.facebook.com/username"></label>
+      <label class="check"><input type="checkbox" required id="consent"><span>I am registering my own profile and agree to share these links when I check in.</span></label>
+      <p class="form-error" id="enroll-error" role="alert"></p>
+      <button class="button primary full" type="submit">Create participant code</button>
+    </form>
+  </dialog>
+  <dialog id="code-dialog">
+    <div class="dialog-inner"><div class="dialog-head"><h2>You're registered</h2><button class="icon-button" type="button" data-close="code-dialog" aria-label="Close">×</button></div>
+      <p>Keep this code with you. Select your face track and enter it whenever you choose to share your profile.</p>
+      <output id="new-code" class="code-display"></output><button id="copy-code" type="button" class="button primary full">Copy code</button><p id="copy-status" class="dialog-note" role="status"></p>
+    </div>
+  </dialog>
+  <dialog id="checkin-dialog">
+    <form id="checkin-form" class="dialog-inner"><div class="dialog-head"><div><p class="eyebrow" id="checkin-track">TRACK</p><h2>Share your profile</h2></div><button class="icon-button" type="button" data-close="checkin-dialog" aria-label="Close">×</button></div>
+      <p class="dialog-note">Enter your own registration code to link your profile to this visible track for up to 60 seconds. Face identity is not verified.</p>
+      <label>Check-in code<input id="checkin-code" required maxlength="20" autocomplete="off" placeholder="Enter your code"></label>
+      <label class="check"><input id="confirm-share" type="checkbox" required><span>This is my own track and I want to share my links now.</span></label>
+      <p class="form-error" id="checkin-error" role="alert"></p><button type="submit" class="button primary full">Share profile</button>
+    </form>
+  </dialog>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
